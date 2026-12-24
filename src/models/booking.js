@@ -26,6 +26,16 @@ module.exports = (sequelize, DataTypes) => {
       allowNull:false,
       values:["Inprocess","Booked","Cancelled"],
       defaultValue:"Inprocess"
+    },
+    noOfSeats: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 1
+    },
+    totalCost: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0
     }
   },
   {
