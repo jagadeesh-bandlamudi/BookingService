@@ -25,44 +25,51 @@ const createChannel = async () => {
     }
 }
 
-// Function to subscribe to messages from RabbitMQ
+
+// Function to subscribe and receive messages from RabbitMQ
 const subscribeMessage = async (channel, service, binding_key) => {
     try {
-        // Create a queue for receiving messages
-        const applicationQueue = await channel.assertQueue('QUEUE_NAME');
+        // Create or check the application queue
+        const applicationQueue = await channel.assertQueue('REMINDER_QUEUE');
 
-        // Bind the queue to the exchange using the binding key
-        // This connects the queue with the exchange
-        await channel.bindQueue(
-            applicationQueue.queue,
-            EXCHANGE_NAME,
-            binding_key
-        );
+        // Bind the queue with the exchange using the binding key
+        channel.bindQueue(applicationQueue.queue, EXCHANGE_NAME, binding_key);
 
-        // Start consuming messages from the queue
+        // Consume messages from the queue
         channel.consume(applicationQueue.queue, msg => {
 
-            // Display a message when data is received
+            // Log received message
             console.log('received data');
-
-            // Convert the message buffer into a readable string
             console.log(msg.content.toString());
 
-            // Acknowledge the message after successful processing
-            // This tells RabbitMQ that the message was received
+            // Convert message content into JSON object
+            const payload = JSON.parse(msg.content.toString());
+
+            // Check whether the message belongs to DEMO_SERVICE
+            if (payload.service == 'DEMO_SERVICE') {
+
+                // Log service execution
+                console.log('Call demo service');
+
+                // Call testingQueue function from the service layer
+                service.testingQueue(payload);
+            }
+
+            // Acknowledge the message after processing
             channel.ack(msg);
         });
 
     } catch (error) {
+        // Handle errors
         throw error;
     }
-}
+};
 
 // Function to publish a message to RabbitMQ
 const publishMessage = async (channel, binding_key, message) => {
     try {
         // Check whether the queue exists or create it
-        await channel.assertQueue('QUEUE_NAME');
+        await channel.assertQueue('REMINDER_QUEUE');
 
         // Publish the message to the exchange
         // EXCHANGE_NAME specifies the exchange

@@ -16,9 +16,18 @@ class BookingController
     {
         const channel = await createChannel();
 
-        const data = { message: 'Success' };
+        const payload = 
+        {
+            data: {
+                subject: 'This is a noti from queue',
+                content: 'Some queue will subscribe this',
+                recepientEmail: 'jagadishbandlamudi78@gmail.com',
+                notificationTime: '2026-12-26T23:49:00'
+            },
+            service: 'CREATE_TICKET'
+        };
 
-        publishMessage(channel, REMINDER_BINDING_KEY, JSON.stringify(data));
+        publishMessage(channel, REMINDER_BINDING_KEY, JSON.stringify(payload));
 
         return res.status(200).json({
             message: 'Successfully published the event'
